@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÔN THI TN THPT & LUYỆN TOÁN 10-11-12</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="avatar">T</div>
+        <div class="brand-title">
+          <h1>ÔN THI TN THPT 2027 & LUYỆN TOÁN 10 - 11 - 12</h1>
+          <p>Học Toán cùng Cô • TƯ DUY LOGIC & CHINH PHỤC ĐIỂM 9+</p>
+        </div>
+      </div>
+      <nav id="main-nav">
+        <button class="nav-btn active" onclick="switchTab('home')">TRANG CHỦ</button>
+        <button class="nav-btn" onclick="switchTab('topics')">ÔN TẬP 3 KHỐI (BÀI & CHƯƠNG) <span class="badge-new">MỚI</span></button>
+        <button class="nav-btn" onclick="switchTab('matrix')">MA TRẬN ĐỀ TN</button>
+        <button class="nav-btn" onclick="switchTab('exams')">30 ĐỀ THI THỬ TN THPT</button>
+        <button class="nav-btn" onclick="switchTab('periodic')">ÔN KIỂM TRA ĐỊNH KỲ</button>
+        <button class="nav-btn" onclick="switchTab('formulas')">SỔ TAY CÔNG THỨC</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. TRANG CHỦ -->
+    <section id="view-home" class="view-section active">
+      <div class="hero-banner">
+        <h2>HỆ THỐNG ÔN TẬP TOÁN THPT (KHỐI 10 • 11 • 12)</h2>
+        <div class="hero-sub">Học Toán cùng Cô • BÁM SÁT CHƯƠNG TRÌNH GDPT 2018 & ĐỀ MINH HỌA</div>
+        <p class="hero-desc">
+          Lộ trình ôn tập toàn diện từ <strong>từng bài học, từng chương của 3 khối lớp 10 - 11 - 12</strong> đến hệ thống <strong>30 Đề thi thử TN THPT</strong> chuẩn cấu trúc 3 phần. Tự động chấm điểm, lưu tiến độ từng bài học và hiển thị lời giải chi tiết ngay sau khi nộp bài.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="switchTab('topics')">ÔN TẬP THEO BÀI HỌC (10-11-12)</button>
+          <button class="btn-secondary" onclick="startExam('de01')">LÀM ĐỀ THI THỬ 01</button>
+          <button class="btn-secondary" onclick="switchTab('exams')">XEM DANH SÁCH ĐỀ THI THỬ</button>
+          <button class="btn-secondary" onclick="switchTab('formulas')">SỔ TAY CÔNG THỨC</button>
+        </div>
+      </div>
+
+      <div class="notice-box">
+        <strong>Bản công khai cho học sinh:</strong> Em chọn đúng Khối lớp (10, 11 hoặc 12) để ôn tập theo từng bài học trong sách giáo khoa, hoặc vào mục Đề thi thử để luyện tổng hợp. Hệ thống tự động lưu dấu tích hoàn thành và điểm số của từng bài trên thiết bị của em.
+      </div>
+
+      <div class="section-heading">CẤU TRÚC ĐỀ THI TOÁN TN THPT (MA TRẬN 3 PHẦN)</div>
+      <div class="matrix-list">
+        <div class="matrix-row">
+          <div class="matrix-part">Phần I (3,0 đ)</div>
+          <div class="matrix-topic">TRẮC NGHIỆM NHIỀU LỰA CHỌN (Hàm số, Nguyên hàm - Tích phân, Oxyz, Xác suất, Cấp số...)</div>
+          <div class="matrix-count">12 câu (0,25đ/câu)</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-part">Phần II (4,0 đ)</div>
+          <div class="matrix-topic">TRẮC NGHIỆM ĐÚNG / SAI (4 ý a, b, c, d mỗi câu • Tính điểm lũy tiến 0,1 - 0,25 - 0,5 - 1,0)</div>
+          <div class="matrix-count">4 câu (16 ý)</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-part">Phần III (3,0 đ)</div>
+          <div class="matrix-topic">TRẢ LỜI NGẮN (Bài toán thực tế tối ưu, Hình học không gian, Xác suất có điều kiện...)</div>
+          <div class="matrix-count">6 câu (0,5đ/câu)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TAB ÔN TẬP 3 KHỐI THEO CHƯƠNG & BÀI HỌC -->
+    <section id="view-topics" class="view-section">
+      <div class="section-heading">ÔN TẬP THEO TỪNG CHƯƠNG & BÀI HỌC (KHỐI 10 - 11 - 12)</div>
+      
+      <!-- Thanh chọn Khối lớp -->
+      <div class="grade-tabs" id="grade-selector">
+        <button class="grade-btn active" onclick="selectGrade('10')">KHỐI LỚP 10</button>
+        <button class="grade-btn" onclick="selectGrade('11')">KHỐI LỚP 11</button>
+        <button class="grade-btn" onclick="selectGrade('12')">KHỐI LỚP 12</button>
+      </div>
+
+      <!-- Thanh lọc theo Chương -->
+      <div class="chapter-filter-bar">
+        <label for="chapter-select"><strong>Chọn chương học:</strong></label>
+        <select id="chapter-select" class="chapter-dropdown" onchange="renderLessonsByGrade()">
+          <option value="ALL">Tất cả các chương</option>
+        </select>
+      </div>
+
+      <!-- Danh sách Chương và Bài học -->
+      <div id="chapters-container"></div>
+    </section>
+
+    <!-- 3. MA TRẬN ĐỀ -->
+    <section id="view-matrix" class="view-section">
+      <div class="section-heading">PHÂN BỔ KIẾN THỨC TRỌNG TÂM ĐỀ THI TN THPT</div>
+      <div class="matrix-list">
+        <div class="matrix-row">
+          <div class="matrix-part">Chuyên đề 1</div>
+          <div class="matrix-topic">Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số (Đơn điệu, Cực trị, GTLN-GTNN, Tiệm cận)</div>
+          <div class="matrix-count">~ 6 câu</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-part">Chuyên đề 2</div>
+          <div class="matrix-topic">Nguyên hàm, Tích phân và ứng dụng tính diện tích hình phẳng, thể tích khối tròn xoay</div>
+          <div class="matrix-count">~ 4 câu</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-part">Chuyên đề 3</div>
+          <div class="matrix-topic">Phương pháp tọa độ trong không gian Oxyz (Mặt phẳng, Đường thẳng, Mặt cầu)</div>
+          <div class="matrix-count">~ 5 câu</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-part">Chuyên đề 4</div>
+          <div class="matrix-topic">Xác suất có điều kiện, công thức Bayes và Thống kê mẫu số liệu ghép nhóm</div>
+          <div class="matrix-count">~ 4 câu</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-part">Chuyên đề 5</div>
+          <div class="matrix-topic">Kiến thức Lớp 10 & 11 (Hàm số mũ - lôgarit, Lượng giác, Cấp số, Góc và khoảng cách trong không gian)</div>
+          <div class="matrix-count">~ 3 câu</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DANH SÁCH ĐỀ THI THỬ -->
+    <section id="view-exams" class="view-section">
+      <div class="section-heading">DANH SÁCH ĐỀ THI THỬ TN THPT</div>
+      <div class="exam-grid" id="exam-list-container"></div>
+    </section>
+
+    <!-- 5. ÔN KIỂM TRA ĐỊNH KỲ -->
+    <section id="view-periodic" class="view-section">
+      <div class="section-heading">ÔN KIỂM TRA ĐỊNH KỲ (GIỮA KỲ & CUỐI KỲ)</div>
+      <div class="exam-grid">
+        <div class="exam-card">
+          <div>
+            <span class="exam-tag">KHỐI 12 • HỌC KỲ I</span>
+            <h3>Đề ôn tập Cuối kỳ I - Toán 12</h3>
+            <p class="exam-meta">Thời gian: 90 phút • Gồm Hàm số, Vectơ Oxyz và Thống kê ghép nhóm.</p>
+          </div>
+          <button class="btn-primary" onclick="startExam('de01')">Làm đề ôn tập</button>
+        </div>
+        <div class="exam-card">
+          <div>
+            <span class="exam-tag">KHỐI 10 • HỌC KỲ II</span>
+            <h3>Đề ôn tập Chủ đề Xác suất - Toán 10</h3>
+            <p class="exam-meta">Thời gian: 45 phút • Không gian mẫu, biến cố và tính xác suất theo định nghĩa cổ điển.</p>
+          </div>
+          <button class="btn-primary" onclick="startExam('de02')">Làm đề ôn tập</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SỔ TAY CÔNG THỨC -->
+    <section id="view-formulas" class="view-section">
+      <div class="section-heading">SỔ TAY CÔNG THỨC TOÁN THPT CẦN NHỚ</div>
+      <div class="formula-card">
+        <h3>1. Nguyên hàm & Tích phân cơ bản</h3>
+        <p>• $\int x^\alpha \, \mathrm{d}x = \dfrac{x^{\alpha+1}}{\alpha+1} + C \quad (\alpha \ne -1)$</p>
+        <p>• Diện tích hình phẳng giới hạn bởi $y=f(x)$, $y=g(x)$ và $x=a, x=b$: $S = \int_a^b |f(x) - g(x)| \, \mathrm{d}x$</p>
+      </div>
+      <div class="formula-card">
+        <h3>2. Hình học tọa độ Oxyz</h3>
+        <p>• Khoảng cách từ điểm $M(x_0; y_0; z_0)$ đến mặt phẳng $(P): Ax+By+Cz+D=0$:
+          $$d(M, (P)) = \frac{|Ax_0 + By_0 + Cz_0 + D|}{\sqrt{A^2 + B^2 + C^2}}$$
+        </p>
+      </div>
+      <div class="formula-card">
+        <h3>3. Xác suất lớp 10 & lớp 12</h3>
+        <p>• Xác suất cổ điển (Lớp 10): $P(A) = \dfrac{n(A)}{n(\Omega)}$</p>
+        <p>• Xác suất có điều kiện (Lớp 12): $P(A|B) = \dfrac{P(A \cap B)}{P(B)}$ với $P(B) > 0$</p>
+      </div>
+    </section>
+
+    <!-- 7. KHU VỰC LÀM BÀI THI / LUYỆN TẬP BÀI HỌC -->
+    <section id="view-quiz" class="view-section">
+      <div class="quiz-topbar">
+        <div>
+          <strong id="quiz-title" style="font-size: 16px; color: var(--gold-dark);">Bài luyện tập</strong>
+          <div style="font-size: 12.5px; color: var(--text-muted);" id="quiz-subtitle">Thời gian làm bài: 20 phút</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="timer-box" id="timer-display">20:00</div>
+          <button class="btn-primary" id="btn-submit-exam" onclick="submitExam()">NỘP BÀI</button>
+          <button class="nav-btn" id="btn-exit-quiz" onclick="exitQuiz()">Quay lại</button>
+        </div>
+      </div>
+
+      <!-- Khung tóm tắt kiến thức (chỉ hiện khi học sinh luyện tập theo Bài học) -->
+      <div id="lesson-summary-box" class="lesson-theory-box" style="display: none;"></div>
+
+      <div id="result-box" class="result-summary"></div>
+      <div id="quiz-questions-container"></div>
+    </section>
+  </main>
+
+  <script src="exams-data.js"></script>
+  <script src="lessons-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
