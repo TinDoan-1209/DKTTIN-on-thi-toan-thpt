@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đề Kiểm Tra Cuối Kỳ I Toán 12 - Mã đề 1202</title>
-    <!-- Tải Tailwind CSS và MathJax hiển thị công thức Toán -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         window.MathJax = {
@@ -95,7 +94,7 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Lớp:</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Lớp: <span class="text-rose-500">*</span></label>
                             <input type="text" id="student-class" placeholder="VD: 12A1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
                         </div>
                         <div>
@@ -121,16 +120,23 @@
             <div id="answer-area" class="space-y-3"></div>
         </div>
 
-        <!-- MÀN HÌNH 3: KẾT QUẢ & XEM LẠI ĐÁP ÁN -->
+        <!-- MÀN HÌNH 3: KẾT QUẢ & TRẠNG THÁI GỬI VỀ GOOGLE SHEETS -->
         <div id="result-screen" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
             <div class="text-center border-b border-slate-200 pb-6 mb-6">
                 <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Hoàn thành bài thi</span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">KẾT QUẢ BÀI LÀM</h2>
                 <p id="res-student-info" class="text-sm text-slate-600 mt-1 font-medium"></p>
                 
-                <div class="my-6 inline-block bg-gradient-to-br from-indigo-600 to-blue-700 text-white px-8 py-4 rounded-2xl shadow-md">
-                    <p class="text-xs uppercase tracking-wider opacity-85">Tổng điểm đạt được</p>
-                    <p id="res-total-score" class="text-4xl sm:text-5xl font-extrabold mt-1">0.00 <span class="text-lg font-normal">/ 10</span></p>
+                <!-- Thanh trạng thái đồng bộ Google Sheets -->
+                <div id="sync-status" class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                    <span>⏳ Đang gửi điểm về bảng tính của giáo viên...</span>
+                </div>
+
+                <div class="my-5 block">
+                    <div class="inline-block bg-gradient-to-br from-indigo-600 to-blue-700 text-white px-8 py-4 rounded-2xl shadow-md">
+                        <p class="text-xs uppercase tracking-wider opacity-85">Tổng điểm đạt được</p>
+                        <p id="res-total-score" class="text-4xl sm:text-5xl font-extrabold mt-1">0.00 <span class="text-lg font-normal">/ 10</span></p>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-sm">
@@ -160,7 +166,7 @@
         </div>
     </main>
 
-    <!-- Thanh điều hướng dưới cùng (Pagination) -->
+    <!-- Thanh điều hướng dưới cùng -->
     <footer id="bottom-nav" class="hidden bg-white border-t border-slate-200 py-3 px-4 sticky bottom-0 z-30 shadow-sm">
         <div class="max-w-4xl mx-auto flex items-center justify-between">
             <button id="btn-prev" onclick="changeQuestion(-1)" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40">
@@ -192,9 +198,12 @@
     </div>
 
     <script>
-        // CƠ SỞ DỮ LIỆU ĐỀ THI TOÁN 12 - MÃ ĐỀ 1202 (SỞ GD&ĐT VĨNH LONG)
+        // =========================================================================
+        // DÁN ĐƯỜNG DẪN GOOGLE APPS SCRIPT WEB APP CỦA GIÁO VIÊN VÀO DÒNG DƯỚI ĐÂY:
+        const GOOGLE_SCRIPT_URL = ""; 
+        // =========================================================================
+
         const examQuestions = [
-            // PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN (12 CÂU - 0.25đ/câu)
             {
                 id: 1, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (Câu 1 - 12)",
                 text: `<strong>Câu 1.</strong> Hàm số nào sau đây có đồ thị là đường cong như hình bên?
@@ -206,10 +215,8 @@
                         <line x1="0" y1="65" x2="0" y2="-100" stroke="#334155" stroke-width="1.2"/>
                         <polygon points="0,-100 -3,-94 3,-94" fill="#334155"/>
                         <text x="-12" y="-92" font-size="11" font-style="italic">y</text>
-                        <!-- Tiệm cận đứng x=1 và tiệm cận xiên y=x -->
                         <line x1="22" y1="65" x2="22" y2="-100" stroke="#64748b" stroke-dasharray="3,3"/>
                         <line x1="-60" y1="60" x2="80" y2="-80" stroke="#64748b" stroke-dasharray="3,3"/>
-                        <!-- Điểm đặc biệt (2,3) và (0,-1) -->
                         <line x1="0" y1="-66" x2="44" y2="-66" stroke="#94a3b8" stroke-dasharray="2,2"/>
                         <line x1="44" y1="0" x2="44" y2="-66" stroke="#94a3b8" stroke-dasharray="2,2"/>
                         <text x="-10" y="12" font-size="10">O</text>
@@ -217,7 +224,6 @@
                         <text x="41" y="12" font-size="10">2</text>
                         <text x="-11" y="-63" font-size="10">3</text>
                         <text x="-14" y="24" font-size="10">-1</text>
-                        <!-- Nhánh đồ thị y = x + 1/(x-1) -->
                         <path d="M 27 -98 Q 34 -55, 44 -66 T 82 -90" fill="none" stroke="#0f172a" stroke-width="1.8"/>
                         <path d="M -55 58 Q -15 24, 0 22 T 18 65" fill="none" stroke="#0f172a" stroke-width="1.8"/>
                     </svg>
@@ -228,13 +234,13 @@
                     "C. $y = x + \\dfrac{1}{x-1}$.",
                     "D. $y = -x + \\dfrac{1}{x-1}$."
                 ],
-                correct: 2 // C
+                correct: 2
             },
             {
                 id: 2, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
                 text: `<strong>Câu 2.</strong> Trong không gian $Oxyz$, cho hình bình hành $ABCD$ có $A(1;0;1)$, $B(2;1;2)$, $D(1;-1;1)$. Tính tọa độ đỉnh $C$.`,
                 options: ["A. $C(2;0;2)$.", "B. $C(3;4;-6)$.", "C. $C(3;5;-6)$.", "D. $C(4;6;-5)$."],
-                correct: 0 // A
+                correct: 0
             },
             {
                 id: 3, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
@@ -245,31 +251,31 @@
                     "C. $\\min_{[0;3]} y = -1$.",
                     "D. $\\min_{[0;3]} y = -3$."
                 ],
-                correct: 2 // C
+                correct: 2
             },
             {
                 id: 4, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
                 text: `<strong>Câu 4.</strong> Trong không gian $Oxyz$, cho các vectơ $\\vec{a} = (5;3;-2)$ và $\\vec{b} = (m;-1;m+3)$. Có bao nhiêu giá trị nguyên dương của $m$ để góc giữa hai vectơ $\\vec{a}$ và $\\vec{b}$ bằng $90^\\circ$?`,
                 options: ["A. $2$.", "B. $1$.", "C. $3$.", "D. $0$."],
-                correct: 1 // B
+                correct: 1
             },
             {
                 id: 5, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
                 text: `<strong>Câu 5.</strong> Trong không gian $Oxyz$, cho $\\vec{a} = (2;-1;3)$ và $\\vec{b} = \\vec{i} - 2\\vec{j} + 3\\vec{k}$. Tọa độ của vectơ $\\vec{u} = 2\\vec{a} - 3\\vec{b}$ là`,
                 options: ["A. $(1;-8;-3)$.", "B. $(1;4;12)$.", "C. $(5;-8;12)$.", "D. $(1;4;-3)$."],
-                correct: 3 // D
+                correct: 3
             },
             {
                 id: 6, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
                 text: `<strong>Câu 6.</strong> Điểm cực đại của hàm số $y = x^3 - 3x^2 + 1$ bằng`,
                 options: ["A. $0$.", "B. $2$.", "C. $(0;1)$.", "D. $(2;-3)$."],
-                correct: 0 // A
+                correct: 0
             },
             {
                 id: 7, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
                 text: `<strong>Câu 7.</strong> Cho hình hộp $ABCD.EFGH$. Kết quả phép toán $\\overrightarrow{AB} + \\overrightarrow{HE}$ là`,
                 options: ["A. $\\overrightarrow{DB}$.", "B. $\\overrightarrow{BH}$.", "C. $\\overrightarrow{BD}$.", "D. $\\overrightarrow{AE}$."],
-                correct: 0 // A
+                correct: 0
             },
             {
                 id: 8, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
@@ -281,7 +287,7 @@
                 </table>
                 Hàm số đã cho đồng biến trên khoảng nào sau đây?`,
                 options: ["A. $(-\\infty; 1)$.", "B. $(3; +\\infty)$.", "C. $(-3; +\\infty)$.", "D. $(-1; 3)$."],
-                correct: 1 // B
+                correct: 1
             },
             {
                 id: 9, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
@@ -293,7 +299,7 @@
                 </table>
                 Cực tiểu của hàm số đã cho bằng`,
                 options: ["A. $2$.", "B. $3$.", "C. $-5$.", "D. $0$."],
-                correct: 2 // C
+                correct: 2
             },
             {
                 id: 10, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
@@ -304,7 +310,7 @@
                     "C. $y = -x^3 - 3x + 1$.",
                     "D. $y = \\dfrac{x+3}{x+1}$."
                 ],
-                correct: 1 // B
+                correct: 1
             },
             {
                 id: 11, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
@@ -320,7 +326,7 @@
                     "C. $y = -x^3 - 3x + 5$.",
                     "D. $y = -2x^3 + 6x - 1$."
                 ],
-                correct: 3 // D
+                correct: 3
             },
             {
                 id: 12, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
@@ -331,10 +337,8 @@
                     "C. Đồ thị hàm số đã cho có hai tiệm cận ngang là các đường thẳng $x = 1$ và $x = -1$.",
                     "D. Đồ thị hàm số đã cho có hai tiệm cận ngang là các đường thẳng $y = 1$ và $y = -1$."
                 ],
-                correct: 3 // D
+                correct: 3
             },
-
-            // PHẦN II: TRẮC NGHIỆM ĐÚNG SAI (4 CÂU - tối đa 1.0đ/câu)
             {
                 id: 13, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai (Câu 1 - 4)",
                 text: `<strong>Câu 1.</strong> Một chiếc máy bay $H$ cất cánh từ một sân bay. Xét hệ trục tọa độ $Oxyz$ có gốc tọa độ $O$ là chân tháp điều khiển sân bay; trục $Ox$ là hướng đông, trục $Oy$ là hướng bắc và trục $Oz$ là trục thẳng đứng, đơn vị trên mỗi trục là kilômét. Máy bay cất cánh từ điểm $G$ trên mặt đất (mặt phẳng $(Oxy)$). Gọi $M$ là vị trí của máy bay $H$ tại thời điểm $t$ phút sau khi cất cánh ($t \\ge 0$). Biết rằng vectơ $\\vec{u} = \\overrightarrow{OM}$ và $\\vec{u} = \\left(1+t; \\dfrac{1}{2}+2t; 2t\\right)$, một hòn đảo ở vị trí $D(150; 115; 0)$.`,
@@ -344,7 +348,7 @@
                     "c) Tọa độ của vectơ $\\overrightarrow{MD}$ là $\\left(149-t; \\dfrac{129}{2}-2t; -2t\\right)$.",
                     "d) Máy bay $H$ bay đến vị trí $M(x_0; y_0; z_0)$ thì khoảng cách từ máy bay đến $D$ là nhỏ nhất. Khi đó $20(x_0 + y_0 + z_0) = 4320$."
                 ],
-                correct: [true, true, false, false] // Đ - Đ - S - S
+                correct: [true, true, false, false]
             },
             {
                 id: 14, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai",
@@ -355,7 +359,7 @@
                     "c) Cosin góc giữa hai vectơ $\\overrightarrow{AB}$ và $\\overrightarrow{AC}$ bằng $\\dfrac{1}{3}$.",
                     "d) Điểm $M(a;0;0)$ sao cho biểu thức $P = MA^2 + MB^2$ đạt giá trị nhỏ nhất. Khi đó $a = -1$."
                 ],
-                correct: [true, false, true, false] // Đ - S - Đ - S
+                correct: [true, false, true, false]
             },
             {
                 id: 15, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai",
@@ -368,7 +372,6 @@
                         <line x1="0" y1="50" x2="0" y2="-100" stroke="#334155" stroke-width="1.2"/>
                         <polygon points="0,-100 -3,-94 3,-94" fill="#334155"/>
                         <text x="-10" y="-92" font-size="10" font-style="italic">y</text>
-                        <!-- TCĐ x = 2, TCX y = x + 2 -->
                         <line x1="36" y1="50" x2="36" y2="-100" stroke="#64748b" stroke-dasharray="3,3"/>
                         <line x1="-55" y1="19" x2="75" y2="-111" stroke="#64748b" stroke-dasharray="3,3"/>
                         <line x1="0" y1="-72" x2="36" y2="-72" stroke="#94a3b8" stroke-dasharray="2,2"/>
@@ -378,7 +381,6 @@
                         <text x="33" y="11" font-size="9">2</text>
                         <text x="4" y="-26" font-size="9">2</text>
                         <text x="-10" y="-69" font-size="9">4</text>
-                        <!-- Nhánh đồ thị -->
                         <path d="M -52 24 Q -10 -15, 18 -45 T 32 45" fill="none" stroke="#0f172a" stroke-width="1.8"/>
                         <path d="M 40 -98 Q 48 -68, 65 -85 T 82 -102" fill="none" stroke="#0f172a" stroke-width="1.8"/>
                     </svg>
@@ -389,7 +391,7 @@
                     "c) Giá trị lớn nhất của hàm số trên đoạn $[-2;1]$ là $5$.",
                     "d) Các hệ số $a, b, c, d$ thỏa mãn $a^2 + b^2 + c^2 + d^2 = 30$."
                 ],
-                correct: [true, true, false, true] // Đ - Đ - S - Đ
+                correct: [true, true, false, true]
             },
             {
                 id: 16, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai",
@@ -409,7 +411,6 @@
                         <text x="4" y="-47" font-size="9">2</text>
                         <text x="-35" y="11" font-size="9">-1</text>
                         <text x="-64" y="11" font-size="9">-2</text>
-                        <!-- Đường cong bậc 3: cực đại (-1, 2), cực tiểu (0, 1) -->
                         <path d="M -62 28 C -50 -20, -40 -50, -30 -50 C -20 -50, -10 -25, 0 -25 C 10 -25, 20 -55, 32 -98" fill="none" stroke="#0f172a" stroke-width="1.8"/>
                     </svg>
                 </div>`,
@@ -419,17 +420,14 @@
                     "c) Hàm số đồng biến trên khoảng $(-\\infty; -1)$.",
                     "d) Giá trị lớn nhất của hàm số trên đoạn $[-1;3]$ bằng $20$."
                 ],
-                correct: [true, true, false, false] // Đ - Đ - S - S (Lưu ý: theo bảng đáp án chuẩn của đề là Đ - Đ - S - S)
+                correct: [true, true, false, false]
             },
-
-            // PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN (6 CÂU - 0.5đ/câu)
             {
                 id: 17, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn (Câu 1 - 6)",
                 text: `<strong>Câu 1.</strong> Cho một tấm nhôm hình vuông $ABCD$ cạnh bằng $6\\text{ cm}$. Người ta muốn cắt một hình thang $EFGH$ ($EH \\parallel FG$) như hình vẽ, trong đó $AE = 2\\text{ cm}$, $AH = x\\text{ cm}$, $CF = 3\\text{ cm}$, $CG = y\\text{ cm}$. Tìm tổng $x + y$ (đơn vị: $\\text{cm}$) để diện tích hình thang $EFGH$ đạt giá trị nhỏ nhất (làm tròn kết quả đến hàng phần trăm).
                 <div class="my-3 flex justify-center">
                     <svg width="200" height="200" viewBox="-25 -25 170 170" class="border border-slate-200 rounded-lg bg-slate-50">
                         <rect x="0" y="0" width="120" height="120" fill="none" stroke="#0f172a" stroke-width="1.5"/>
-                        <!-- Tứ giác EFGH -->
                         <polygon points="40,0 120,60 65,120 0,45" fill="#e0e7ff" fill-opacity="0.5" stroke="#1d4ed8" stroke-width="1.5"/>
                         <text x="-12" y="-4" font-size="10" font-weight="bold">A</text>
                         <text x="124" y="-4" font-size="10" font-weight="bold">B</text>
@@ -489,7 +487,6 @@
                         <text x="70" y="10" font-size="9">3</text>
                         <text x="-13" y="48" font-size="9">-2</text>
                         <text x="-13" y="93" font-size="9">-4</text>
-                        <!-- Cực tiểu (0, -4), Cực đại (2, 0) -->
                         <path d="M -26 -20 C -16 45, -8 90, 0 90 C 16 90, 32 0, 48 0 C 60 0, 68 45, 76 105" fill="none" stroke="#0f172a" stroke-width="1.8"/>
                     </svg>
                 </div>`,
@@ -499,20 +496,20 @@
 
         let currentIdx = 0;
         let userAnswers = new Array(examQuestions.length).fill(null);
-        let timeLeft = 90 * 60; // 90 phút = 5400 giây
+        let timeLeft = 90 * 60;
         let timerInterval = null;
         let studentInfo = { name: "", class: "", id: "" };
 
         function startExam() {
             const nameInput = document.getElementById("student-name").value.trim();
-            if (!nameInput) {
-                alert("Vui lòng nhập Họ và Tên học sinh trước khi bắt đầu làm bài!");
-                document.getElementById("student-name").focus();
+            const classInput = document.getElementById("student-class").value.trim();
+            if (!nameInput || !classInput) {
+                alert("Vui lòng nhập đầy đủ Họ tên và Lớp của học sinh trước khi bắt đầu!");
                 return;
             }
             studentInfo.name = nameInput;
-            studentInfo.class = document.getElementById("student-class").value.trim() || "Chưa nhập";
-            studentInfo.id = document.getElementById("student-id").value.trim() || "Chưa nhập";
+            studentInfo.class = classInput;
+            studentInfo.id = document.getElementById("student-id").value.trim() || "Không có";
 
             document.getElementById("cover-screen").classList.add("hidden");
             document.getElementById("question-screen").classList.remove("hidden");
@@ -529,7 +526,7 @@
                 timeLeft--;
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
-                    alert("Đã hết 90 phút làm bài! Hệ thống tự động nộp bài của bạn.");
+                    alert("Đã hết 90 phút làm bài! Hệ thống tự động nộp bài và gửi điểm.");
                     gradeExam();
                     return;
                 }
@@ -638,10 +635,34 @@
         }
 
         function confirmSubmit() {
-            if (confirm("Bạn có chắc chắn muốn nộp bài và xem kết quả ngay bây giờ không?")) {
+            if (confirm("Bạn có chắc chắn muốn nộp bài và gửi kết quả cho giáo viên không?")) {
                 clearInterval(timerInterval);
                 gradeExam();
             }
+        }
+
+        function sendResultsToGoogleSheets(payload) {
+            const statusEl = document.getElementById("sync-status");
+            if (!GOOGLE_SCRIPT_URL) {
+                statusEl.className = "mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+                statusEl.innerHTML = "<span>ℹ️ Chế độ luyện tập tự do (Chưa gắn link Google Sheets)</span>";
+                return;
+            }
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                statusEl.className = "mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                statusEl.innerHTML = "<span>✅ Đã gửi điểm thành công về Google Sheets của giáo viên!</span>";
+            })
+            .catch(() => {
+                statusEl.className = "mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+                statusEl.innerHTML = "<span>⚠️ Lỗi mạng: Không gửi được điểm tự động. Em hãy chụp màn hình kết quả này gửi thầy/cô nhé!</span>";
+            });
         }
 
         function gradeExam() {
@@ -666,7 +687,6 @@
                     const uArr = userAnswers[i] || [null, null, null, null];
                     let rightSub = 0;
                     for (let k = 0; k < 4; k++) if (uArr[k] === q.correct[k]) rightSub++;
-                    // Quy tắc tính điểm lũy tiến Phần II chuẩn Bộ GD&ĐT: 1 ý = 0.1đ; 2 ý = 0.25đ; 3 ý = 0.5đ; 4 ý = 1.0đ
                     const ptsMap = [0, 0.1, 0.25, 0.5, 1.0];
                     const pts = ptsMap[rightSub];
                     scoreP2 += pts;
@@ -702,9 +722,19 @@
             document.getElementById("res-p2").innerText = `${scoreP2.toFixed(2)} / 4.00đ`;
             document.getElementById("res-p3").innerText = `${correctP3Count}/6 câu (${scoreP3.toFixed(2)}đ)`;
             document.getElementById("review-list").innerHTML = reviewHTML.join("");
+
+            // Gửi dữ liệu về Google Sheets
+            sendResultsToGoogleSheets({
+                name: studentInfo.name,
+                className: studentInfo.class,
+                studentId: studentInfo.id,
+                totalScore: total,
+                scoreP1: scoreP1.toFixed(2),
+                scoreP2: scoreP2.toFixed(2),
+                scoreP3: scoreP3.toFixed(2)
+            });
         }
 
-        // Phím tắt mũi tên chuyển câu
         document.addEventListener("keydown", (e) => {
             if (document.getElementById("question-screen").classList.contains("hidden")) return;
             if (document.activeElement.tagName === "INPUT") return;
@@ -712,7 +742,6 @@
             if (e.key === "ArrowLeft") changeQuestion(-1);
         });
 
-        // Bảng viết nháp Canvas
         const canvas = document.getElementById("scratchpad");
         const ctx = canvas.getContext("2d");
         let painting = false, penColor = "#ef4444";
