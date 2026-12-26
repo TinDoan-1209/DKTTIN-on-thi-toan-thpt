@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Cuối Kỳ I Toán 12 - Mã đề 1202</title>
+    <!-- Tải Tailwind CSS và MathJax hiển thị công thức Toán -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #f1f5f9; }
+        .bbt-table { border-collapse: collapse; margin: 12px auto; background: white; font-size: 0.95rem; }
+        .bbt-table td, .bbt-table th { border: 1px solid #334155; padding: 6px 14px; text-align: center; }
+        .bbt-body td { border-top: none; border-bottom: none; height: 34px; }
+        #scratchpad { touch-action: none; cursor: crosshair; }
+        .option-btn.selected { background-color: #2563eb; color: white; border-color: #1d4ed8; font-weight: 600; }
+        .tf-btn.selected-true { background-color: #16a34a; color: white; border-color: #15803d; }
+        .tf-btn.selected-false { background-color: #dc2626; color: white; border-color: #b91c1c; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Bảng viết nháp Overlay -->
+    <canvas id="scratchpad" class="fixed inset-0 z-40 hidden pointer-events-auto"></canvas>
+    <div id="scratchpad-controls" class="fixed top-16 right-4 z-50 hidden bg-white p-2 rounded-xl shadow-lg border border-slate-200 flex gap-2 items-center">
+        <span class="text-xs font-bold text-amber-600 px-2">Chế độ Nháp</span>
+        <button onclick="setPenColor('#ef4444')" class="w-6 h-6 rounded-full bg-red-500 border-2 border-white shadow"></button>
+        <button onclick="setPenColor('#2563eb')" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-white shadow"></button>
+        <button onclick="setPenColor('#0f172a')" class="w-6 h-6 rounded-full bg-slate-900 border-2 border-white shadow"></button>
+        <button onclick="clearCanvas()" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg font-medium">Xóa nháp</button>
+        <button onclick="toggleScratchpad()" class="px-2.5 py-1 text-xs bg-rose-600 text-white rounded-lg font-medium">Tắt nháp</button>
+    </div>
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-rose-600 text-xs font-bold px-2.5 py-1 rounded-full">TOÁN 12</span>
+                <span class="font-bold text-sm sm:text-base truncate">ĐỀ KIỂM TRA CUỐI KỲ I (2026 - 2027)</span>
+            </div>
+            <div id="exam-toolbar" class="hidden flex items-center gap-2">
+                <div class="bg-indigo-600 px-3 py-1 rounded-full font-mono font-bold text-sm flex items-center gap-1.5 shadow-inner">
+                    <span>⏱</span> <span id="timer-display">90:00</span>
+                </div>
+                <button onclick="toggleScratchpad()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm px-3 py-1 rounded-full transition">
+                    ✏️ Viết nháp
+                </button>
+                <button onclick="toggleSidebar()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs sm:text-sm px-3 py-1 rounded-full transition">
+                    📑 Mục lục
+                </button>
+                <button onclick="confirmSubmit()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full shadow transition">
+                    Nộp bài
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khung nội dung chính -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-6 flex flex-col justify-center">
+        
+        <!-- MÀN HÌNH 1: TRANG BÌA NHẬP THÔNG TIN -->
+        <div id="cover-screen" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 text-center">
+            <div class="flex justify-between items-start text-left border-b border-slate-200 pb-4 mb-6">
+                <div>
+                    <p class="text-xs sm:text-sm font-bold text-indigo-700 uppercase">Sở Giáo Dục và Đào Tạo Vĩnh Long</p>
+                    <p class="text-sm sm:text-base font-extrabold text-emerald-700">ĐỀ KIỂM TRA CUỐI KỲ I</p>
+                </div>
+                <div class="flex gap-2">
+                    <span class="bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full">ĐỀ CHÍNH THỨC</span>
+                    <span class="bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">Mã đề: 1202</span>
+                </div>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">NĂM HỌC 2026 - 2027</h1>
+            <p class="text-base sm:text-lg font-bold text-slate-700 mb-3">90 phút - MÔN: TOÁN - LỚP 12</p>
+            <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-semibold mb-8">
+                <span>🕒 Thời gian làm bài: 90 phút (22 câu hỏi - 3 phần)</span>
+            </div>
+
+            <div class="max-w-md mx-auto bg-slate-50 border border-indigo-200 rounded-2xl p-6 text-left shadow-sm">
+                <h2 class="text-sm font-bold text-indigo-700 uppercase mb-4 flex items-center gap-2">
+                    <span>👤 THÔNG TIN HỌC SINH LÀM BÀI</span>
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Họ và Tên Học Sinh: <span class="text-rose-500">*</span></label>
+                        <input type="text" id="student-name" placeholder="Nhập đầy đủ Họ và Tên..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Lớp:</label>
+                            <input type="text" id="student-class" placeholder="VD: 12A1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Số Báo Danh (SBD):</label>
+                            <input type="text" id="student-id" placeholder="VD: 102" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+                    <button onclick="startExam()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-md transition transform active:scale-98 flex items-center justify-center gap-2 text-base mt-2">
+                        <span>🚀 BẮT ĐẦU LÀM ĐỀ 1202</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH 2: LÀM BÀI THI TỪNG CÂU -->
+        <div id="question-screen" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-8">
+            <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3 mb-5 gap-2">
+                <span id="part-badge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">PHẦN I</span>
+                <span id="student-badge" class="text-xs font-medium text-slate-500"></span>
+            </div>
+            
+            <div id="question-content" class="text-base sm:text-lg leading-relaxed mb-6"></div>
+            <div id="answer-area" class="space-y-3"></div>
+        </div>
+
+        <!-- MÀN HÌNH 3: KẾT QUẢ & XEM LẠI ĐÁP ÁN -->
+        <div id="result-screen" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+            <div class="text-center border-b border-slate-200 pb-6 mb-6">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Hoàn thành bài thi</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">KẾT QUẢ BÀI LÀM</h2>
+                <p id="res-student-info" class="text-sm text-slate-600 mt-1 font-medium"></p>
+                
+                <div class="my-6 inline-block bg-gradient-to-br from-indigo-600 to-blue-700 text-white px-8 py-4 rounded-2xl shadow-md">
+                    <p class="text-xs uppercase tracking-wider opacity-85">Tổng điểm đạt được</p>
+                    <p id="res-total-score" class="text-4xl sm:text-5xl font-extrabold mt-1">0.00 <span class="text-lg font-normal">/ 10</span></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-sm">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <p class="text-slate-500 text-xs font-semibold">Phần I (Trắc nghiệm)</p>
+                        <p id="res-p1" class="font-bold text-slate-800 text-base mt-0.5">0/12 câu (0.0đ)</p>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <p class="text-slate-500 text-xs font-semibold">Phần II (Đúng / Sai)</p>
+                        <p id="res-p2" class="font-bold text-slate-800 text-base mt-0.5">0.0đ</p>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <p class="text-slate-500 text-xs font-semibold">Phần III (Trả lời ngắn)</p>
+                        <p id="res-p3" class="font-bold text-slate-800 text-base mt-0.5">0/6 câu (0.0đ)</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-lg text-slate-800 mb-4">Chi tiết đối chiếu đáp án chuẩn:</h3>
+            <div id="review-list" class="space-y-4"></div>
+
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                    🔄 Làm lại đề thi này
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Thanh điều hướng dưới cùng (Pagination) -->
+    <footer id="bottom-nav" class="hidden bg-white border-t border-slate-200 py-3 px-4 sticky bottom-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <button id="btn-prev" onclick="changeQuestion(-1)" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40">
+                ← Câu trước
+            </button>
+            <div class="text-center">
+                <p id="page-indicator" class="font-bold text-amber-600 text-sm">Câu 1 / 22</p>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Dùng phím mũi tên ← / → để chuyển nhanh</p>
+            </div>
+            <button id="btn-next" onclick="changeQuestion(1)" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow">
+                Câu tiếp →
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Mục lục câu hỏi -->
+    <div id="sidebar-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 class="font-bold text-base">Danh sách 22 câu hỏi</h3>
+                <button onclick="toggleSidebar()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+            </div>
+            <div id="question-grid" class="grid grid-cols-6 gap-2 mb-4"></div>
+            <div class="flex justify-between text-xs text-slate-500 pt-2 border-t">
+                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-500 inline-block"></i> Đã làm</span>
+                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-100 border inline-block"></i> Chưa làm</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CƠ SỞ DỮ LIỆU ĐỀ THI TOÁN 12 - MÃ ĐỀ 1202 (SỞ GD&ĐT VĨNH LONG)
+        const examQuestions = [
+            // PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN (12 CÂU - 0.25đ/câu)
+            {
+                id: 1, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (Câu 1 - 12)",
+                text: `<strong>Câu 1.</strong> Hàm số nào sau đây có đồ thị là đường cong như hình bên?
+                <div class="my-3 flex justify-center">
+                    <svg width="230" height="210" viewBox="-80 -110 180 180" class="border border-slate-200 rounded-lg bg-slate-50">
+                        <line x1="-70" y1="0" x2="90" y2="0" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="90,0 84,-3 84,3" fill="#334155"/>
+                        <text x="82" y="13" font-size="11" font-style="italic">x</text>
+                        <line x1="0" y1="65" x2="0" y2="-100" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="0,-100 -3,-94 3,-94" fill="#334155"/>
+                        <text x="-12" y="-92" font-size="11" font-style="italic">y</text>
+                        <!-- Tiệm cận đứng x=1 và tiệm cận xiên y=x -->
+                        <line x1="22" y1="65" x2="22" y2="-100" stroke="#64748b" stroke-dasharray="3,3"/>
+                        <line x1="-60" y1="60" x2="80" y2="-80" stroke="#64748b" stroke-dasharray="3,3"/>
+                        <!-- Điểm đặc biệt (2,3) và (0,-1) -->
+                        <line x1="0" y1="-66" x2="44" y2="-66" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <line x1="44" y1="0" x2="44" y2="-66" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <text x="-10" y="12" font-size="10">O</text>
+                        <text x="19" y="12" font-size="10">1</text>
+                        <text x="41" y="12" font-size="10">2</text>
+                        <text x="-11" y="-63" font-size="10">3</text>
+                        <text x="-14" y="24" font-size="10">-1</text>
+                        <!-- Nhánh đồ thị y = x + 1/(x-1) -->
+                        <path d="M 27 -98 Q 34 -55, 44 -66 T 82 -90" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M -55 58 Q -15 24, 0 22 T 18 65" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                    </svg>
+                </div>`,
+                options: [
+                    "A. $y = -x - \\dfrac{1}{x-1}$.",
+                    "B. $y = x - \\dfrac{1}{x-1}$.",
+                    "C. $y = x + \\dfrac{1}{x-1}$.",
+                    "D. $y = -x + \\dfrac{1}{x-1}$."
+                ],
+                correct: 2 // C
+            },
+            {
+                id: 2, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 2.</strong> Trong không gian $Oxyz$, cho hình bình hành $ABCD$ có $A(1;0;1)$, $B(2;1;2)$, $D(1;-1;1)$. Tính tọa độ đỉnh $C$.`,
+                options: ["A. $C(2;0;2)$.", "B. $C(3;4;-6)$.", "C. $C(3;5;-6)$.", "D. $C(4;6;-5)$."],
+                correct: 0 // A
+            },
+            {
+                id: 3, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 3.</strong> Giá trị nhỏ nhất của hàm số $y = \\dfrac{x-1}{x+1}$ trên đoạn $[0;3]$ là`,
+                options: [
+                    "A. $\\min_{[0;3]} y = \\dfrac{1}{2}$.",
+                    "B. $\\min_{[0;3]} y = 1$.",
+                    "C. $\\min_{[0;3]} y = -1$.",
+                    "D. $\\min_{[0;3]} y = -3$."
+                ],
+                correct: 2 // C
+            },
+            {
+                id: 4, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 4.</strong> Trong không gian $Oxyz$, cho các vectơ $\\vec{a} = (5;3;-2)$ và $\\vec{b} = (m;-1;m+3)$. Có bao nhiêu giá trị nguyên dương của $m$ để góc giữa hai vectơ $\\vec{a}$ và $\\vec{b}$ bằng $90^\\circ$?`,
+                options: ["A. $2$.", "B. $1$.", "C. $3$.", "D. $0$."],
+                correct: 1 // B
+            },
+            {
+                id: 5, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 5.</strong> Trong không gian $Oxyz$, cho $\\vec{a} = (2;-1;3)$ và $\\vec{b} = \\vec{i} - 2\\vec{j} + 3\\vec{k}$. Tọa độ của vectơ $\\vec{u} = 2\\vec{a} - 3\\vec{b}$ là`,
+                options: ["A. $(1;-8;-3)$.", "B. $(1;4;12)$.", "C. $(5;-8;12)$.", "D. $(1;4;-3)$."],
+                correct: 3 // D
+            },
+            {
+                id: 6, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 6.</strong> Điểm cực đại của hàm số $y = x^3 - 3x^2 + 1$ bằng`,
+                options: ["A. $0$.", "B. $2$.", "C. $(0;1)$.", "D. $(2;-3)$."],
+                correct: 0 // A
+            },
+            {
+                id: 7, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 7.</strong> Cho hình hộp $ABCD.EFGH$. Kết quả phép toán $\\overrightarrow{AB} + \\overrightarrow{HE}$ là`,
+                options: ["A. $\\overrightarrow{DB}$.", "B. $\\overrightarrow{BH}$.", "C. $\\overrightarrow{BD}$.", "D. $\\overrightarrow{AE}$."],
+                correct: 0 // A
+            },
+            {
+                id: 8, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 8.</strong> Cho hàm số $y = f(x)$ có bảng biến thiên như sau:
+                <table class="bbt-table">
+                    <tr><th>$x$</th><td>$-\\infty$</td><td></td><td>$-1$</td><td></td><td>$3$</td><td></td><td>$+\\infty$</td></tr>
+                    <tr><th>$y'$</th><td></td><td>$+$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td><td></td></tr>
+                    <tr class="bbt-body"><th>$y$</th><td>$-\\infty$</td><td>$\\nearrow$</td><td>$1$</td><td>$\\searrow$</td><td>$-3$</td><td>$\\nearrow$</td><td>$+\\infty$</td></tr>
+                </table>
+                Hàm số đã cho đồng biến trên khoảng nào sau đây?`,
+                options: ["A. $(-\\infty; 1)$.", "B. $(3; +\\infty)$.", "C. $(-3; +\\infty)$.", "D. $(-1; 3)$."],
+                correct: 1 // B
+            },
+            {
+                id: 9, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 9.</strong> Cho hàm số $f(x)$ có bảng biến thiên như sau:
+                <table class="bbt-table">
+                    <tr><th>$x$</th><td>$-\\infty$</td><td></td><td>$0$</td><td></td><td>$3$</td><td></td><td>$+\\infty$</td></tr>
+                    <tr><th>$f'(x)$</th><td></td><td>$+$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td><td></td></tr>
+                    <tr class="bbt-body"><th>$f(x)$</th><td>$-\\infty$</td><td>$\\nearrow$</td><td>$2$</td><td>$\\searrow$</td><td>$-5$</td><td>$\\nearrow$</td><td>$+\\infty$</td></tr>
+                </table>
+                Cực tiểu của hàm số đã cho bằng`,
+                options: ["A. $2$.", "B. $3$.", "C. $-5$.", "D. $0$."],
+                correct: 2 // C
+            },
+            {
+                id: 10, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 10.</strong> Trong các hàm số sau, hàm số nào đồng biến trên $\\mathbb{R}$?`,
+                options: [
+                    "A. $y = -x^2 + 2x$.",
+                    "B. $y = x^3 + 2x + 1$.",
+                    "C. $y = -x^3 - 3x + 1$.",
+                    "D. $y = \\dfrac{x+3}{x+1}$."
+                ],
+                correct: 1 // B
+            },
+            {
+                id: 11, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 11.</strong> Bảng biến thiên dưới đây là bảng biến thiên của hàm số nào trong các hàm số sau?
+                <table class="bbt-table">
+                    <tr><th>$x$</th><td>$-\\infty$</td><td></td><td>$-1$</td><td></td><td>$1$</td><td></td><td>$+\\infty$</td></tr>
+                    <tr><th>$y'$</th><td></td><td>$-$</td><td>$0$</td><td>$+$</td><td>$0$</td><td>$-$</td><td></td></tr>
+                    <tr class="bbt-body"><th>$y$</th><td>$+\\infty$</td><td>$\\searrow$</td><td>$-5$</td><td>$\\nearrow$</td><td>$3$</td><td>$\\searrow$</td><td>$-\\infty$</td></tr>
+                </table>`,
+                options: [
+                    "A. $y = x^3 - 3x^2 + 5$.",
+                    "B. $y = 2x^3 + 6x - 4$.",
+                    "C. $y = -x^3 - 3x + 5$.",
+                    "D. $y = -2x^3 + 6x - 1$."
+                ],
+                correct: 3 // D
+            },
+            {
+                id: 12, part: 1, partName: "PHẦN I. Trắc nghiệm nhiều phương án lựa chọn",
+                text: `<strong>Câu 12.</strong> Cho hàm số $y = f(x)$ có $\\lim\\limits_{x \\to +\\infty} f(x) = 1$, $\\lim\\limits_{x \\to -\\infty} f(x) = -1$. Khẳng định nào sau đây là khẳng định đúng?`,
+                options: [
+                    "A. Đồ thị hàm số đã cho có đúng một tiệm cận ngang.",
+                    "B. Đồ thị hàm số đã cho không có tiệm cận ngang.",
+                    "C. Đồ thị hàm số đã cho có hai tiệm cận ngang là các đường thẳng $x = 1$ và $x = -1$.",
+                    "D. Đồ thị hàm số đã cho có hai tiệm cận ngang là các đường thẳng $y = 1$ và $y = -1$."
+                ],
+                correct: 3 // D
+            },
+
+            // PHẦN II: TRẮC NGHIỆM ĐÚNG SAI (4 CÂU - tối đa 1.0đ/câu)
+            {
+                id: 13, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai (Câu 1 - 4)",
+                text: `<strong>Câu 1.</strong> Một chiếc máy bay $H$ cất cánh từ một sân bay. Xét hệ trục tọa độ $Oxyz$ có gốc tọa độ $O$ là chân tháp điều khiển sân bay; trục $Ox$ là hướng đông, trục $Oy$ là hướng bắc và trục $Oz$ là trục thẳng đứng, đơn vị trên mỗi trục là kilômét. Máy bay cất cánh từ điểm $G$ trên mặt đất (mặt phẳng $(Oxy)$). Gọi $M$ là vị trí của máy bay $H$ tại thời điểm $t$ phút sau khi cất cánh ($t \\ge 0$). Biết rằng vectơ $\\vec{u} = \\overrightarrow{OM}$ và $\\vec{u} = \\left(1+t; \\dfrac{1}{2}+2t; 2t\\right)$, một hòn đảo ở vị trí $D(150; 115; 0)$.`,
+                statements: [
+                    "a) Tọa độ điểm $M$ tại thời điểm $t$ phút sau khi máy bay $H$ cất cánh là $M\\left(1+t; \\dfrac{1}{2}+2t; 2t\\right)$.",
+                    "b) Tọa độ điểm $G$ là $\\left(1; \\dfrac{1}{2}; 0\\right)$.",
+                    "c) Tọa độ của vectơ $\\overrightarrow{MD}$ là $\\left(149-t; \\dfrac{129}{2}-2t; -2t\\right)$.",
+                    "d) Máy bay $H$ bay đến vị trí $M(x_0; y_0; z_0)$ thì khoảng cách từ máy bay đến $D$ là nhỏ nhất. Khi đó $20(x_0 + y_0 + z_0) = 4320$."
+                ],
+                correct: [true, true, false, false] // Đ - Đ - S - S
+            },
+            {
+                id: 14, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai",
+                text: `<strong>Câu 2.</strong> Trong không gian $Oxyz$, cho ba điểm $A(1;1;2)$, $B(3;3;0)$, $C(2;0;1)$.`,
+                statements: [
+                    "a) Tọa độ trung điểm của $AB$ là $(2;2;1)$.",
+                    "b) $\\overrightarrow{OA} + \\overrightarrow{OB} - 2\\overrightarrow{OC} = (0;-4;0)$.",
+                    "c) Cosin góc giữa hai vectơ $\\overrightarrow{AB}$ và $\\overrightarrow{AC}$ bằng $\\dfrac{1}{3}$.",
+                    "d) Điểm $M(a;0;0)$ sao cho biểu thức $P = MA^2 + MB^2$ đạt giá trị nhỏ nhất. Khi đó $a = -1$."
+                ],
+                correct: [true, false, true, false] // Đ - S - Đ - S
+            },
+            {
+                id: 15, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai",
+                text: `<strong>Câu 3.</strong> Cho hàm số $y = \\dfrac{ax^2 + bx + c}{x - d}$ có đồ thị như hình vẽ bên.
+                <div class="my-3 flex justify-center">
+                    <svg width="230" height="210" viewBox="-70 -110 170 170" class="border border-slate-200 rounded-lg bg-slate-50">
+                        <line x1="-60" y1="0" x2="90" y2="0" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="90,0 84,-3 84,3" fill="#334155"/>
+                        <text x="82" y="12" font-size="10" font-style="italic">x</text>
+                        <line x1="0" y1="50" x2="0" y2="-100" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="0,-100 -3,-94 3,-94" fill="#334155"/>
+                        <text x="-10" y="-92" font-size="10" font-style="italic">y</text>
+                        <!-- TCĐ x = 2, TCX y = x + 2 -->
+                        <line x1="36" y1="50" x2="36" y2="-100" stroke="#64748b" stroke-dasharray="3,3"/>
+                        <line x1="-55" y1="19" x2="75" y2="-111" stroke="#64748b" stroke-dasharray="3,3"/>
+                        <line x1="0" y1="-72" x2="36" y2="-72" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <text x="-10" y="11" font-size="9">O</text>
+                        <text x="-38" y="11" font-size="9">-2</text>
+                        <text x="16" y="11" font-size="9">1</text>
+                        <text x="33" y="11" font-size="9">2</text>
+                        <text x="4" y="-26" font-size="9">2</text>
+                        <text x="-10" y="-69" font-size="9">4</text>
+                        <!-- Nhánh đồ thị -->
+                        <path d="M -52 24 Q -10 -15, 18 -45 T 32 45" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M 40 -98 Q 48 -68, 65 -85 T 82 -102" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                    </svg>
+                </div>`,
+                statements: [
+                    "a) Tâm đối xứng của đồ thị hàm số là $I = (2;4)$.",
+                    "b) Đồ thị hàm số có tiệm cận xiên là đường thẳng $y = x + 2$.",
+                    "c) Giá trị lớn nhất của hàm số trên đoạn $[-2;1]$ là $5$.",
+                    "d) Các hệ số $a, b, c, d$ thỏa mãn $a^2 + b^2 + c^2 + d^2 = 30$."
+                ],
+                correct: [true, true, false, true] // Đ - Đ - S - Đ
+            },
+            {
+                id: 16, part: 2, partName: "PHẦN II. Trắc nghiệm Đúng / Sai",
+                text: `<strong>Câu 4.</strong> Cho hàm số $y = f(x) = ax^3 + bx^2 + cx + d$ có đồ thị như hình vẽ bên.
+                <div class="my-3 flex justify-center">
+                    <svg width="230" height="200" viewBox="-80 -110 160 150" class="border border-slate-200 rounded-lg bg-slate-50">
+                        <line x1="-75" y1="0" x2="70" y2="0" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="70,0 64,-3 64,3" fill="#334155"/>
+                        <text x="62" y="12" font-size="10" font-style="italic">x</text>
+                        <line x1="0" y1="30" x2="0" y2="-100" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="0,-100 -3,-94 3,-94" fill="#334155"/>
+                        <text x="-10" y="-92" font-size="10" font-style="italic">y</text>
+                        <line x1="-30" y1="0" x2="-30" y2="-50" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <line x1="-30" y1="-50" x2="0" y2="-50" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <text x="4" y="-3" font-size="9">O</text>
+                        <text x="4" y="-21" font-size="9">1</text>
+                        <text x="4" y="-47" font-size="9">2</text>
+                        <text x="-35" y="11" font-size="9">-1</text>
+                        <text x="-64" y="11" font-size="9">-2</text>
+                        <!-- Đường cong bậc 3: cực đại (-1, 2), cực tiểu (0, 1) -->
+                        <path d="M -62 28 C -50 -20, -40 -50, -30 -50 C -20 -50, -10 -25, 0 -25 C 10 -25, 20 -55, 32 -98" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                    </svg>
+                </div>`,
+                statements: [
+                    "a) Hàm số đạt cực tiểu tại $x = 0$.",
+                    "b) Đồ thị hàm số cắt trục $Oy$ tại điểm có tọa độ $(0;1)$.",
+                    "c) Hàm số đồng biến trên khoảng $(-\\infty; -1)$.",
+                    "d) Giá trị lớn nhất của hàm số trên đoạn $[-1;3]$ bằng $20$."
+                ],
+                correct: [true, true, false, false] // Đ - Đ - S - S (Lưu ý: theo bảng đáp án chuẩn của đề là Đ - Đ - S - S)
+            },
+
+            // PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN (6 CÂU - 0.5đ/câu)
+            {
+                id: 17, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn (Câu 1 - 6)",
+                text: `<strong>Câu 1.</strong> Cho một tấm nhôm hình vuông $ABCD$ cạnh bằng $6\\text{ cm}$. Người ta muốn cắt một hình thang $EFGH$ ($EH \\parallel FG$) như hình vẽ, trong đó $AE = 2\\text{ cm}$, $AH = x\\text{ cm}$, $CF = 3\\text{ cm}$, $CG = y\\text{ cm}$. Tìm tổng $x + y$ (đơn vị: $\\text{cm}$) để diện tích hình thang $EFGH$ đạt giá trị nhỏ nhất (làm tròn kết quả đến hàng phần trăm).
+                <div class="my-3 flex justify-center">
+                    <svg width="200" height="200" viewBox="-25 -25 170 170" class="border border-slate-200 rounded-lg bg-slate-50">
+                        <rect x="0" y="0" width="120" height="120" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Tứ giác EFGH -->
+                        <polygon points="40,0 120,60 65,120 0,45" fill="#e0e7ff" fill-opacity="0.5" stroke="#1d4ed8" stroke-width="1.5"/>
+                        <text x="-12" y="-4" font-size="10" font-weight="bold">A</text>
+                        <text x="124" y="-4" font-size="10" font-weight="bold">B</text>
+                        <text x="124" y="128" font-size="10" font-weight="bold">C</text>
+                        <text x="-12" y="128" font-size="10" font-weight="bold">D</text>
+                        <text x="36" y="-5" font-size="10" font-weight="bold">E</text>
+                        <text x="125" y="63" font-size="10" font-weight="bold">F</text>
+                        <text x="61" y="132" font-size="10" font-weight="bold">G</text>
+                        <text x="-13" y="48" font-size="10" font-weight="bold">H</text>
+                        <text x="18" y="-5" font-size="9">2</text>
+                        <text x="-11" y="25" font-size="9" font-style="italic">x</text>
+                        <text x="125" y="92" font-size="9">3</text>
+                        <text x="90" y="131" font-size="9" font-style="italic">y</text>
+                    </svg>
+                </div>`,
+                correct: ["4,95", "4.95"]
+            },
+            {
+                id: 18, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn",
+                text: `<strong>Câu 2.</strong> Đồ thị hàm số $y = \\dfrac{2x^2 - 3x + 5}{3x - 3}$ có đường tiệm cận xiên là $y = ax + b$. Tính $a \\cdot b$ (làm tròn kết quả đến hàng phần chục).`,
+                correct: ["-0,2", "-0.2"]
+            },
+            {
+                id: 19, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn",
+                text: `<strong>Câu 3.</strong> Trong không gian $Oxyz$, cho $A(2;2;0)$, $B(3;2;0)$, $C(3;5;-1)$, $D(-2;-1;1)$. Với $M$ thuộc $(Oyz)$, tìm giá trị nhỏ nhất của biểu thức $T = \\dfrac{4MA^2 + 4MB^2 - 4MC^2 + 105}{MD^2} + MD^2$.`,
+                correct: ["14"]
+            },
+            {
+                id: 20, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn",
+                text: `<strong>Câu 4.</strong> Một xưởng đúc cấu kiện bê tông cung cấp cho các công trình xây dựng hai loại sản phẩm: cột bê tông cốt thép và ống cống bê tông. Mỗi cột có chi phí vật liệu và nhân công là $900\\,000$ đồng, được bán cho công trình với giá $1\\,200\\,000$ đồng; mỗi ống cống có chi phí vật liệu và nhân công là $160\\,000$ đồng, được bán với giá $200\\,000$ đồng. Theo hợp đồng dài hạn, mỗi tháng xưởng luôn sản xuất và bán hết $20$ cột, còn số ống cống thì sản xuất và bán hết theo đơn đặt hàng. Chi phí cố định mỗi tháng của xưởng (thuê bãi đúc, khấu hao khuôn và máy trộn, lương quản lí, ...) là $18\\,000\\,000$ đồng. Tìm số thực $a$ nhỏ nhất sao cho dù xưởng bán được bao nhiêu ống cống trong tháng thì tiền lãi trung bình trên mỗi cấu kiện bán ra (tính chung cả hai loại, đã trừ chi phí cố định) vẫn luôn nhỏ hơn $a$ nghìn đồng.`,
+                correct: ["40"]
+            },
+            {
+                id: 21, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn",
+                text: `<strong>Câu 5.</strong> Có ba lực cùng tác động vào một vật. Trong đó hai lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ tạo với nhau một góc $100^\\circ$ và có độ lớn lần lượt là $9\\text{ N}$ và $4\\text{ N}$, lực $\\overrightarrow{F_3}$ vuông góc với hai lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ và có độ lớn $7\\text{ N}$. Độ lớn hợp lực của ba lực trên là $a\\text{ N}$, tìm giá trị của $a$ (làm tròn số đến hàng đơn vị).`,
+                correct: ["12"]
+            },
+            {
+                id: 22, part: 3, partName: "PHẦN III. Trắc nghiệm trả lời ngắn",
+                text: `<strong>Câu 6.</strong> Cho hàm số bậc ba $y = f(x)$ có đồ thị như hình vẽ bên. Tính tổng giá trị cực đại và cực tiểu của hàm số $y = f(x)$.
+                <div class="my-3 flex justify-center">
+                    <svg width="220" height="200" viewBox="-50 -35 160 160" class="border border-slate-200 rounded-lg bg-slate-50">
+                        <line x1="-40" y1="0" x2="95" y2="0" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="95,0 89,-3 89,3" fill="#334155"/>
+                        <text x="88" y="11" font-size="10" font-style="italic">x</text>
+                        <line x1="0" y1="115" x2="0" y2="-25" stroke="#334155" stroke-width="1.2"/>
+                        <polygon points="0,-25 -3,-19 3,-19" fill="#334155"/>
+                        <text x="-10" y="-18" font-size="10" font-style="italic">y</text>
+                        <line x1="0" y1="90" x2="72" y2="90" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <line x1="72" y1="0" x2="72" y2="90" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <line x1="0" y1="45" x2="24" y2="45" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <line x1="24" y1="0" x2="24" y2="45" stroke="#94a3b8" stroke-dasharray="2,2"/>
+                        <text x="-9" y="10" font-size="9">O</text>
+                        <text x="-31" y="10" font-size="9">-1</text>
+                        <text x="22" y="10" font-size="9">1</text>
+                        <text x="46" y="10" font-size="9">2</text>
+                        <text x="70" y="10" font-size="9">3</text>
+                        <text x="-13" y="48" font-size="9">-2</text>
+                        <text x="-13" y="93" font-size="9">-4</text>
+                        <!-- Cực tiểu (0, -4), Cực đại (2, 0) -->
+                        <path d="M -26 -20 C -16 45, -8 90, 0 90 C 16 90, 32 0, 48 0 C 60 0, 68 45, 76 105" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                    </svg>
+                </div>`,
+                correct: ["-4"]
+            }
+        ];
+
+        let currentIdx = 0;
+        let userAnswers = new Array(examQuestions.length).fill(null);
+        let timeLeft = 90 * 60; // 90 phút = 5400 giây
+        let timerInterval = null;
+        let studentInfo = { name: "", class: "", id: "" };
+
+        function startExam() {
+            const nameInput = document.getElementById("student-name").value.trim();
+            if (!nameInput) {
+                alert("Vui lòng nhập Họ và Tên học sinh trước khi bắt đầu làm bài!");
+                document.getElementById("student-name").focus();
+                return;
+            }
+            studentInfo.name = nameInput;
+            studentInfo.class = document.getElementById("student-class").value.trim() || "Chưa nhập";
+            studentInfo.id = document.getElementById("student-id").value.trim() || "Chưa nhập";
+
+            document.getElementById("cover-screen").classList.add("hidden");
+            document.getElementById("question-screen").classList.remove("hidden");
+            document.getElementById("exam-toolbar").classList.remove("hidden");
+            document.getElementById("bottom-nav").classList.remove("hidden");
+            document.getElementById("student-badge").innerText = `Thí sinh: ${studentInfo.name} - Lớp: ${studentInfo.class}`;
+
+            renderQuestion(0);
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Đã hết 90 phút làm bài! Hệ thống tự động nộp bài của bạn.");
+                    gradeExam();
+                    return;
+                }
+                const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const s = (timeLeft % 60).toString().padStart(2, '0');
+                document.getElementById("timer-display").innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function renderQuestion(idx) {
+            currentIdx = idx;
+            const q = examQuestions[idx];
+            document.getElementById("part-badge").innerText = q.partName;
+            document.getElementById("question-content").innerHTML = q.text;
+            document.getElementById("page-indicator").innerText = `Câu ${idx + 1} / ${examQuestions.length}`;
+            document.getElementById("btn-prev").disabled = idx === 0;
+            
+            const btnNext = document.getElementById("btn-next");
+            if (idx === examQuestions.length - 1) {
+                btnNext.innerText = "Hoàn thành & Nộp bài ✓";
+                btnNext.onclick = confirmSubmit;
+            } else {
+                btnNext.innerText = "Câu tiếp →";
+                btnNext.onclick = () => changeQuestion(1);
+            }
+
+            const area = document.getElementById("answer-area");
+            area.innerHTML = "";
+
+            if (q.part === 1) {
+                q.options.forEach((opt, i) => {
+                    const btn = document.createElement("button");
+                    const isSelected = userAnswers[idx] === i;
+                    btn.className = `option-btn w-full text-left p-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 transition ${isSelected ? 'selected' : ''}`;
+                    btn.innerHTML = opt;
+                    btn.onclick = () => {
+                        userAnswers[idx] = i;
+                        renderQuestion(idx);
+                    };
+                    area.appendChild(btn);
+                });
+            } else if (q.part === 2) {
+                if (!userAnswers[idx]) userAnswers[idx] = [null, null, null, null];
+                q.statements.forEach((stmt, i) => {
+                    const row = document.createElement("div");
+                    row.className = "p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    const curVal = userAnswers[idx][i];
+                    row.innerHTML = `
+                        <div class="text-sm sm:text-base flex-1">${stmt}</div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="setTF(${idx}, ${i}, true)" class="tf-btn px-4 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs sm:text-sm ${curVal === true ? 'selected-true' : ''}">Đúng</button>
+                            <button onclick="setTF(${idx}, ${i}, false)" class="tf-btn px-4 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs sm:text-sm ${curVal === false ? 'selected-false' : ''}">Sai</button>
+                        </div>
+                    `;
+                    area.appendChild(row);
+                });
+            } else if (q.part === 3) {
+                const curVal = userAnswers[idx] || "";
+                area.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                        <label class="block text-xs font-bold text-amber-800 uppercase mb-2">Nhập đáp án số của bạn (dùng dấu phẩy hoặc dấu chấm thập phân):</label>
+                        <input type="text" id="short-input" value="${curVal}" oninput="saveShortAnswer(${idx}, this.value)" placeholder="Ví dụ: 4,95 hoặc -4" class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                    </div>
+                `;
+            }
+
+            if (window.MathJax) MathJax.typesetPromise();
+        }
+
+        function setTF(qIdx, stmtIdx, val) {
+            userAnswers[qIdx][stmtIdx] = val;
+            renderQuestion(qIdx);
+        }
+
+        function saveShortAnswer(qIdx, val) {
+            userAnswers[qIdx] = val.trim();
+        }
+
+        function changeQuestion(step) {
+            const next = currentIdx + step;
+            if (next >= 0 && next < examQuestions.length) renderQuestion(next);
+        }
+
+        function toggleSidebar() {
+            const modal = document.getElementById("sidebar-modal");
+            modal.classList.toggle("hidden");
+            if (!modal.classList.contains("hidden")) {
+                const grid = document.getElementById("question-grid");
+                grid.innerHTML = "";
+                examQuestions.forEach((q, i) => {
+                    let done = false;
+                    if (q.part === 1) done = userAnswers[i] !== null;
+                    else if (q.part === 2) done = Array.isArray(userAnswers[i]) && userAnswers[i].some(v => v !== null);
+                    else if (q.part === 3) done = userAnswers[i] !== null && userAnswers[i] !== "";
+
+                    const btn = document.createElement("button");
+                    btn.className = `py-2 rounded-lg font-bold text-xs border ${done ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-slate-100 text-slate-700 border-slate-200'} ${i === currentIdx ? 'ring-2 ring-indigo-500' : ''}`;
+                    btn.innerText = i + 1;
+                    btn.onclick = () => {
+                        toggleSidebar();
+                        renderQuestion(i);
+                    };
+                    grid.appendChild(btn);
+                });
+            }
+        }
+
+        function confirmSubmit() {
+            if (confirm("Bạn có chắc chắn muốn nộp bài và xem kết quả ngay bây giờ không?")) {
+                clearInterval(timerInterval);
+                gradeExam();
+            }
+        }
+
+        function gradeExam() {
+            let scoreP1 = 0, correctP1Count = 0;
+            let scoreP2 = 0;
+            let scoreP3 = 0, correctP3Count = 0;
+            const letters = ["A", "B", "C", "D"];
+            const reviewHTML = [];
+
+            examQuestions.forEach((q, i) => {
+                if (q.part === 1) {
+                    const isRight = userAnswers[i] === q.correct;
+                    if (isRight) { scoreP1 += 0.25; correctP1Count++; }
+                    const uText = userAnswers[i] !== null ? letters[userAnswers[i]] : "Bỏ trống";
+                    reviewHTML.push(`
+                        <div class="p-3.5 rounded-xl border ${isRight ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} flex justify-between items-center text-sm">
+                            <span><strong>Phần I - Câu ${q.id}:</strong> Bạn chọn <b>${uText}</b> | Đáp án chuẩn: <b class="text-emerald-700">${letters[q.correct]}</b></span>
+                            <span class="font-bold ${isRight ? 'text-emerald-600' : 'text-rose-600'}">${isRight ? '+0.25đ' : '0đ'}</span>
+                        </div>
+                    `);
+                } else if (q.part === 2) {
+                    const uArr = userAnswers[i] || [null, null, null, null];
+                    let rightSub = 0;
+                    for (let k = 0; k < 4; k++) if (uArr[k] === q.correct[k]) rightSub++;
+                    // Quy tắc tính điểm lũy tiến Phần II chuẩn Bộ GD&ĐT: 1 ý = 0.1đ; 2 ý = 0.25đ; 3 ý = 0.5đ; 4 ý = 1.0đ
+                    const ptsMap = [0, 0.1, 0.25, 0.5, 1.0];
+                    const pts = ptsMap[rightSub];
+                    scoreP2 += pts;
+                    const fmt = arr => arr.map(v => v === true ? "Đ" : (v === false ? "S" : "-")).join(" - ");
+                    reviewHTML.push(`
+                        <div class="p-3.5 rounded-xl border ${rightSub === 4 ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/40'} flex flex-wrap justify-between items-center text-sm gap-2">
+                            <span><strong>Phần II - Câu ${q.id - 12}:</strong> Bạn chọn [<b>${fmt(uArr)}</b>] | Đáp án chuẩn: [<b class="text-emerald-700">${fmt(q.correct)}</b>]</span>
+                            <span class="font-bold text-indigo-700">Đúng ${rightSub}/4 ý (+${pts}đ)</span>
+                        </div>
+                    `);
+                } else if (q.part === 3) {
+                    const raw = (userAnswers[i] || "").replace(/\s+/g, "");
+                    const isRight = q.correct.includes(raw);
+                    if (isRight) { scoreP3 += 0.5; correctP3Count++; }
+                    reviewHTML.push(`
+                        <div class="p-3.5 rounded-xl border ${isRight ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} flex justify-between items-center text-sm">
+                            <span><strong>Phần III - Câu ${q.id - 16}:</strong> Bạn nhập <b>${raw || "Bỏ trống"}</b> | Đáp án chuẩn: <b class="text-emerald-700">${q.correct[0]}</b></span>
+                            <span class="font-bold ${isRight ? 'text-emerald-600' : 'text-rose-600'}">${isRight ? '+0.5đ' : '0đ'}</span>
+                        </div>
+                    `);
+                }
+            });
+
+            const total = (scoreP1 + scoreP2 + scoreP3).toFixed(2);
+            document.getElementById("question-screen").classList.add("hidden");
+            document.getElementById("exam-toolbar").classList.add("hidden");
+            document.getElementById("bottom-nav").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+
+            document.getElementById("res-student-info").innerText = `Học sinh: ${studentInfo.name} | Lớp: ${studentInfo.class} | SBD: ${studentInfo.id}`;
+            document.getElementById("res-total-score").innerHTML = `${total} <span class="text-lg font-normal">/ 10</span>`;
+            document.getElementById("res-p1").innerText = `${correctP1Count}/12 câu (${scoreP1.toFixed(2)}đ)`;
+            document.getElementById("res-p2").innerText = `${scoreP2.toFixed(2)} / 4.00đ`;
+            document.getElementById("res-p3").innerText = `${correctP3Count}/6 câu (${scoreP3.toFixed(2)}đ)`;
+            document.getElementById("review-list").innerHTML = reviewHTML.join("");
+        }
+
+        // Phím tắt mũi tên chuyển câu
+        document.addEventListener("keydown", (e) => {
+            if (document.getElementById("question-screen").classList.contains("hidden")) return;
+            if (document.activeElement.tagName === "INPUT") return;
+            if (e.key === "ArrowRight") changeQuestion(1);
+            if (e.key === "ArrowLeft") changeQuestion(-1);
+        });
+
+        // Bảng viết nháp Canvas
+        const canvas = document.getElementById("scratchpad");
+        const ctx = canvas.getContext("2d");
+        let painting = false, penColor = "#ef4444";
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function toggleScratchpad() {
+            canvas.classList.toggle("hidden");
+            document.getElementById("scratchpad-controls").classList.toggle("hidden");
+        }
+        function setPenColor(c) { penColor = c; }
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+        canvas.addEventListener("mousedown", (e) => { painting = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        canvas.addEventListener("mousemove", (e) => { if (!painting) return; const p = getPos(e); ctx.strokeStyle = penColor; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        canvas.addEventListener("mouseup", () => painting = false);
+        canvas.addEventListener("touchstart", (e) => { painting = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        canvas.addEventListener("touchmove", (e) => { if (!painting) return; e.preventDefault(); const p = getPos(e); ctx.strokeStyle = penColor; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        canvas.addEventListener("touchend", () => painting = false);
+    </script>
+</body>
+</html>
