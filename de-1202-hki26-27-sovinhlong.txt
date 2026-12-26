@@ -200,7 +200,7 @@
     <script>
         // =========================================================================
         // DÁN ĐƯỜNG DẪN GOOGLE APPS SCRIPT WEB APP CỦA GIÁO VIÊN VÀO DÒNG DƯỚI ĐÂY:
-        const GOOGLE_SCRIPT_URL = ""; 
+        const GOOGLE_SCRIPT_URL =https://script.google.com/macros/s/AKfycbyOLQ-1pIipdQvbqcJj1mpWXBG-G867iS-Dy6oQAwC6ZAXOAN9Tnv9ji43I3G1-XCnL/exec ""; 
         // =========================================================================
 
         const examQuestions = [
